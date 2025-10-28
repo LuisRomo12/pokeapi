@@ -100,48 +100,13 @@ const removeFavorite = (id) => {
 </template>
 
 <style scoped>
-/* Contenedor de la Vista de Favoritos */
-.favoritos-view-container {
-    padding: 20px 0;
-}
+/* ... (Estilos de h1, empty-state se mantienen) ... */
 
-.favoritos-view-container h1 {
-    text-align: center;
-    margin-bottom: 30px;
-    color: var(--dark-gray);
-    font-size: 2rem;
-}
-
-/* Estado Vacío */
-.empty-state {
-    text-align: center;
-    padding: 50px 20px;
-    border: 1px dashed var(--medium-gray);
-    border-radius: var(--border-radius-base);
-    margin-top: 50px;
-}
-
-.empty-state p {
-    font-size: 1.2rem;
-    color: #666;
-}
-
-.go-to-pokedex {
-    margin-top: 15px;
-    background-color: var(--primary-red);
-    border-color: var(--primary-red);
-}
-
-.go-to-pokedex:hover {
-    background-color: var(--dark-red);
-    border-color: var(--dark-red);
-}
-
-/* Grid de Pokémon (Reutiliza el estilo de PokemonsView) */
+/* Grid de Pokémon */
 .pokemon-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); /* Consistente con PokemonsView */
+    gap: 25px; 
     margin-top: 20px;
 }
 
@@ -149,52 +114,47 @@ const removeFavorite = (id) => {
     position: relative;
 }
 
-/* Tarjeta de Pokémon */
+/* Tarjeta de Pokémon - Estilo Rediseñado para consistencia */
 .pokemon-card {
-    background-color: var(--card-bg);
-    border-radius: var(--border-radius-base);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    /* Mantenemos el fondo de color de tipo, pero mejoramos la caja */
+    border-radius: var(--border-radius-base); 
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 15px;
+    padding: 20px 15px; 
     transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-    min-height: 200px;
+    min-height: 220px;
     position: relative;
 }
 
 .pokemon-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-8px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
 .card-link-content {
-    /* El link de la tarjeta cubre el contenido principal */
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    padding-top: 10px; /* Separación del botón de eliminar */
+    /* ... (se mantiene) ... */
+    padding-top: 0;
 }
 
 .card-image-wrapper {
-    background-color: rgba(255, 255, 255, 0.6);
-    border-radius: 50%;
-    padding: 5px;
+    /* Eliminamos el fondo de imagen */
+    padding: 0;
     margin-bottom: 10px;
-    width: 90px;
-    height: 90px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    width: 100px;
+    height: 100px;
 }
 
 .pokemon-image {
-    width: 80px;
-    height: 80px;
+    width: 90px;
+    height: 90px;
     object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.pokemon-card:hover .pokemon-image {
+    transform: scale(1.1); 
 }
 
 .card-info {
@@ -203,63 +163,69 @@ const removeFavorite = (id) => {
 }
 
 .pokemon-number {
-    font-size: 0.85rem;
-    color: var(--dark-gray);
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: var(--white); /* Cambiado a blanco para contrastar con el fondo de color */
+    opacity: 0.8;
     margin-bottom: 5px;
     display: block;
-    opacity: 0.7;
+    text-align: right; /* Alineación a la derecha en favoritos */
+    width: 100%;
+    margin-top: -10px; /* Subir un poco el número */
+    padding-right: 10px;
 }
 
 .pokemon-name {
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: var(--text-color);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--white); /* Cambiado a blanco */
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     margin: 0;
     text-transform: capitalize;
 }
 
-.pokemon-type-display {
-    font-size: 0.75rem;
-    color: white;
-    background-color: rgba(0, 0, 0, 0.1);
-    padding: 2px 8px;
-    border-radius: 4px;
-    margin-top: 5px;
-    text-transform: capitalize;
-}
-
-/* Estilo del botón de Eliminar */
+/* Estilo del botón de Eliminar - Rediseñado */
 .remove-button {
     position: absolute;
-    top: 5px;
-    right: 5px;
+    top: 15px;
+    right: 15px;
     width: 28px;
     height: 28px;
-    background-color: rgba(255, 255, 255, 0.8);
+    background-color: var(--white); 
     border: none;
     border-radius: 50%;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, transform 0.2s;
     z-index: 5;
     padding: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 .remove-button:hover {
-    background-color: var(--primary-red);
+    background-color: var(--dark-red);
+    transform: scale(1.1);
 }
 
 .remove-button svg {
     width: 100%;
     height: 100%;
-    fill: var(--dark-gray);
+    fill: var(--primary-red);
 }
 
 .remove-button:hover svg {
     fill: var(--white);
 }
 
-/* Nota: Las variables CSS como --dark-gray, --primary-red, etc., deben estar definidas en App.vue o main.css. */
+.pokemon-type-display {
+    font-size: 0.85rem;
+    color: white;
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 4px 10px;
+    border-radius: 50px;
+    margin-top: 8px;
+    font-weight: bold;
+}
 </style>

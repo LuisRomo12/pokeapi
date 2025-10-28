@@ -20,6 +20,24 @@ const router = createRouter({
       name: 'favoritos',
       component: () => import('../views/Favoritos.vue'),
     },
+    // RUTAS DE USUARIO ACTUALIZADAS
+    {
+        path: "/login",
+        name: 'login',
+        component: () => import('../views/LoginView.vue'),
+    },
+    {
+        path: "/perfil",
+        name: 'perfil',
+        component: () => import('../views/PerfilView.vue'), // Asumiendo que has creado este archivo
+    },
+    // Opcional: Ruta de registro
+    {
+        path: "/register",
+        name: 'register',
+        // Usaremos la vista de login como temporal para registro, o puedes crear una nueva
+        component: () => import('../views/LoginView.vue'), 
+    },
     {
       path: "/:pathMatch(.*)*",
       name: 'NotFound',
