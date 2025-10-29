@@ -29,7 +29,7 @@ const handleLogout = () => {
 <template>
     <div class="profile-container">
         <div v-if="user" class="profile-card">
-            <RouterLink to="/" class="back-link">
+            <RouterLink to="/pokemons" class="back-link">
                 &lt; Volver a la Pokédex
             </RouterLink>
             
@@ -46,11 +46,12 @@ const handleLogout = () => {
                 <div class="stats-grid">
                     <div class="stat-box favorite-stat">
                         <p class="stat-count">{{ favoritos.length }}</p> 
-                        <p class="stat-label">Pokémon Favoritos</p>
+                        <p class="stat-label">Favoritos</p> </div>
+                    <div class="stat-box caught-stat"> <p class="stat-count">15</p> 
+                        <p class="stat-label">Capturados</p>
                     </div>
-                    <div class="stat-box total-stat">
-                         <p class="stat-count">151</p> 
-                        <p class="stat-label">Pokémon Totales</p>
+                    <div class="stat-box medals-stat"> <p class="stat-count">8</p> 
+                        <p class="stat-label">Medallas</p>
                     </div>
                 </div>
                 
@@ -164,6 +165,7 @@ const handleLogout = () => {
 }
 
 /* Grid de Estadísticas */
+/* Grid de Estadísticas */
 .stats-grid {
     display: flex;
     justify-content: center;
@@ -176,14 +178,19 @@ const handleLogout = () => {
     border-radius: 8px;
     text-align: center;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    flex-basis: 30%; /* Para distribuir las 3 cajas */
 }
 
 .favorite-stat {
     background-color: #ffeaea; /* Fondo rosa pálido */
 }
 
-.total-stat {
-    background-color: #fff9e6; /* Fondo amarillo pálido */
+.caught-stat { /* NUEVO: para Capturados (Amarillo) */
+    background-color: #fff9e6; 
+}
+
+.medals-stat { /* NUEVO: para Medallas (Azul pálido) */
+    background-color: #e6f7ff; 
 }
 
 .stat-count {
@@ -197,8 +204,12 @@ const handleLogout = () => {
     color: var(--primary-red);
 }
 
-.total-stat .stat-count {
-    color: #ffc107; /* Amarillo para Total Pokémon */
+.caught-stat .stat-count { /* Color para Capturados */
+    color: #ffc107; 
+}
+
+.medals-stat .stat-count { /* Color para Medallas */
+    color: #3f51b5; 
 }
 
 .stat-label {

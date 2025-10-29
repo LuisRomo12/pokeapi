@@ -75,6 +75,26 @@ const pokemonDescription = computed(() => {
 const pokemonHeight = computed(() => data.value ? `${data.value.height / 10} m` : '...');
 const pokemonWeight = computed(() => data.value ? `${data.value.weight / 10} kg` : '...');
 
+
+// Añadir después de pokemonWeight:
+const pokemonStats = computed(() => {
+    if (!data.value || !data.value.stats) return [];
+    // Mapea y formatea los nombres de las estadísticas (ej: 'hp' o 'speed')
+    return data.value.stats.map(s => ({
+        name: s.stat.name.replace('-', ' ').toUpperCase(),
+        base_stat: s.base_stat
+    }));
+});
+
+const pokemonAbilities = computed(() => {
+    if (!data.value || !data.value.abilities) return [];
+    // Mapea las habilidades y etiqueta las ocultas
+    return data.value.abilities.map(a => ({
+        name: a.ability.name.replace('-', ' ').toUpperCase(),
+        is_hidden: a.is_hidden
+    }));
+});
+
 </script>
 
 <template>
@@ -116,41 +136,72 @@ const pokemonWeight = computed(() => data.value ? `${data.value.weight / 10} kg`
                 </div>
             </div>
 
-            <div class="modal-content-section">
-                
-                <div class="tabs-nav">
-                    <button :class="{ 'active-tab': activeTab === 'about' }" @click="activeTab = 'about'">Acerca de</button>
-                    <button :class="{ 'active-tab': activeTab === 'stats' }" @click="activeTab = 'stats'">Estadísticas</button>
-                    <button :class="{ 'active-tab': activeTab === 'abilities' }" @click="activeTab = 'abilities'">Habilidades</button>
-                </div>
+<div class="modal-content-section">
+    
+    <div class="tabs-nav">
+        <button :class="{ 'active-tab': activeTab === 'about' }" @click="activeTab = 'about'">Acerca de</button>
+        <button :class="{ 'active-tab': activeTab === 'stats' }" @click="activeTab = 'stats'">Estadísticas</button>
+        <button :class="{ 'active-tab': activeTab === 'abilities' }" @click="activeTab = 'abilities'">Habilidades</button>
+    </div>
 
-                <div class="tab-panel">
-                    <div v-if="activeTab === 'about'" class="about-content">
-                        <h4>Descripción</h4>
-                        <p v-if="speciesLoading">Cargando descripción...</p>
-                        <p v-else-if="error">Error al cargar la descripción.</p>
-                        <p v-else>{{ pokemonDescription }}</p>
+    <div class="tab-panel">
+        
+        <div v-if="activeTab === 'about'" class="about-content">
+            <h4>Descripción</h4>
+            <p v-if="speciesLoading">Cargando descripción...</p>
+            <p v-else-if="error">Error al cargar la descripción.</p>
+            <p v-else>{{ pokemonDescription }}</p>
 
-                        <div class="favorite-action">
-                            <button 
-                                class="btn btn-sm" 
-                                :class="findpoke(data?.name) ? 'btn-secondary' : 'btn-danger'"
-                                :disabled="findpoke(data?.name)" 
-                                @click="data ? add(data) : null"
-                            >
-                                {{ findpoke(data?.name) ? 'Ya es Favorito' : 'Añadir a Favoritos' }}
-                            </button>
-                        </div>
-                    </div>
-
-                    <div v-if="activeTab === 'stats'">
-                        <p>Aquí se mostrarían las estadísticas base del Pokémon (HP, Ataque, Defensa, etc.).</p>
-                    </div>
-                    <div v-if="activeTab === 'abilities'">
-                        <p>Aquí se mostrarían las habilidades del Pokémon.</p>
-                    </div>
-                </div>
+            <div class="favorite-action">
+                <button 
+                    class="btn btn-sm" 
+                    :class="findpoke(data?.name) ? 'btn-secondary' : 'btn-danger'"
+                    :disabled="findpoke(data?.name)" 
+                    @click="data ? add(data) : null"
+                >
+                    {{ findpoke(data?.name) ? 'Ya es Favorito' : 'Añadir a Favoritos' }}
+                </button>
             </div>
+        </div>
+
+        <div v-if="activeTab === 'stats'" class="stats-content">
+            <h4>Estadísticas Base</h4>
+            <div v-if="!loading && pokemonStats.length > 0">
+                <div class="stat-bar-item" v-for="stat in pokemonStats" :key="stat.name">
+                    <span class="stat-name">{{ stat.name }}</span>
+                    <span class="stat-value">{{ stat.base_stat }}</span>
+                    <div class="stat-bar">
+                        <div 
+                            class="stat-fill" 
+                            :style="{ width: `${(stat.base_stat / 255) * 100}%`, backgroundColor: pokemonColor }"
+                        ></div>
+                    </div>
+                </div>
+                <p class="max-stat-note">Máximo de estadística base: 255.</p>
+            </div>
+            <p v-else-if="loading">Cargando estadísticas...</p>
+            <p v-else>Estadísticas no disponibles.</p>
+        </div>
+
+        <div v-if="activeTab === 'abilities'" class="abilities-content">
+            <h4>Habilidades</h4>
+            <div v-if="!loading && pokemonAbilities.length > 0">
+                <span 
+                    v-for="ability in pokemonAbilities" 
+                    :key="ability.name" 
+                    class="ability-tag"
+                    :class="{ 'hidden-ability': ability.is_hidden }"
+                    :style="{ backgroundColor: pokemonColor, color: ability.is_hidden ? '#333' : 'white' }"
+                >
+                    {{ ability.name }} 
+                    <span v-if="ability.is_hidden" class="hidden-label">(Oculta)</span>
+                </span>
+            </div>
+            <p v-else-if="loading">Cargando habilidades...</p>
+            <p v-else>Habilidades no disponibles.</p>
+        </div>
+    </div>
+</div>
 
         </div>
     </div>
@@ -333,5 +384,95 @@ const pokemonWeight = computed(() => data.value ? `${data.value.weight / 10} kg`
     padding: 8px 15px;
     border-radius: 5px;
     font-weight: bold;
+}
+/* --- Nuevos Estilos para Estadísticas y Habilidades --- */
+
+.stats-content {
+    padding: 10px 0;
+}
+
+.stats-content h4 {
+    font-size: 1.1rem;
+    color: var(--dark-gray);
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--medium-gray);
+    padding-bottom: 5px;
+}
+
+.stat-bar-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.stat-name {
+    flex-basis: 30%;
+    text-align: right;
+    font-weight: 600;
+    margin-right: 10px;
+    text-transform: capitalize;
+    color: var(--dark-gray);
+}
+
+.stat-value {
+    flex-basis: 10%;
+    font-weight: bold;
+    color: var(--primary-red);
+}
+
+.stat-bar {
+    flex-grow: 1;
+    height: 10px;
+    background-color: var(--light-gray);
+    border-radius: 5px;
+    margin-left: 10px;
+    overflow: hidden;
+}
+
+.stat-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.5s ease;
+}
+
+.max-stat-note {
+    font-size: 0.8rem;
+    color: #999;
+    text-align: right;
+    margin-top: 10px;
+}
+
+.abilities-content h4 {
+    font-size: 1.1rem;
+    color: var(--dark-gray);
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--medium-gray);
+    padding-bottom: 5px;
+}
+
+.ability-tag {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-transform: capitalize;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    opacity: 0.9;
+}
+
+.hidden-ability {
+    background-color: var(--light-gray) !important;
+    color: #444 !important;
+    border: 1px dashed #666;
+}
+
+.hidden-label {
+    font-weight: normal;
+    font-size: 0.8em;
+    opacity: 0.7;
 }
 </style>

@@ -6,7 +6,7 @@ const router = createRouter({
   routes: [
 
     {
-      path: '/',
+      path: '/pokemons',
       name: 'pokemons',
       component: () => import('../views/PokemonsView.vue'),
     },
