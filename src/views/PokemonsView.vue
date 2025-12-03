@@ -2,54 +2,87 @@
 import { RouterLink } from 'vue-router';
 import { useGetData } from '@/composables/getData';
 import { useFavoritosStore } from '@/store/favoritos'; 
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue'; // Importar 'computed' es buena práctica
 
-const { data, getData, loading, error } = useGetData();
+// Extraemos 'data', 'loading', 'error' y, crucialmente, 'next' y 'previous'
+const { data, getData, loading, error, next, previous } = useGetData();
 const searchTerm = ref(''); 
 
 const baseUrl = 'https://pokeapi.co/api/v2/pokemon';
 
 // Instancia del store e importación de funciones: findpoke, add y remove
 const useFavoritos = useFavoritosStore();
-const { findpoke, add, remove } = useFavoritos; // <--- AGREGADO: add y remove
+const { findpoke, add, remove } = useFavoritos;
 
+// Bandera para saber si ya cargamos la lista completa para el filtrado
+const fullListLoaded = ref(false);
 
 // Función para obtener los datos de Pokémon
-const fetchPokemons = (url) => {
+const fetchPokemons = (url, isFullLoad = false) => {
     getData(url);
+    if (isFullLoad) {
+        // Marcamos la bandera solo si la carga fue para obtener la lista completa
+        fullListLoaded.value = true; 
+    } else {
+        // Si no es una carga completa (es paginación), limpiamos el estado de carga completa
+        fullListLoaded.value = false;
+        // Limpiamos la búsqueda al cambiar de página
+        searchTerm.value = '';
+    }
 };
 
 // Cargar los primeros Pokémon al inicio
-fetchPokemons(baseUrl);
+fetchPokemons(baseUrl); 
 
-// Opcional: Filtrado en el cliente 
+
+// *********************************************************************************
+// LÓGICA DE FILTRADO Y BÚSQUEDA MODIFICADA
+// *********************************************************************************
 const filteredPokemons = ref([]);
 
 watch([data, searchTerm], () => {
-  if (data.value && data.value.results) {
-    let pokemons = data.value.results;
-    if (searchTerm.value) {
-      pokemons = pokemons.filter(poke => 
-        poke.name.toLowerCase().includes(searchTerm.value.toLowerCase())
-      );
+    
+    // 1. SI HAY UN TÉRMINO DE BÚSQUEDA Y LA LISTA COMPLETA NO HA SIDO CARGADA:
+    if (searchTerm.value && !fullListLoaded.value) {
+        // Dispara la carga de TODA la lista (limit=1302) para poder filtrar en ella
+        const fullUrl = `${baseUrl}?limit=1302`;
+        if (data.value && data.value.results && data.value.results.length === 20) {
+            // Solo si estamos en una página paginada, cargamos la lista completa.
+            fetchPokemons(fullUrl, true);
+        }
+        // Nota: El filtro real se aplicará cuando 'data' se actualice con la lista completa.
+        return; 
     }
-    // Aquí simulamos cómo obtener el ID del Pokémon
-    filteredPokemons.value = pokemons.map(poke => {
-        const idMatch = poke.url.match(/\/(\d+)\/$/);
-        const id = idMatch ? parseInt(idMatch[1]) : null;
-        return {
-            ...poke,
-            id: id,
-            imageUrl: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
-        };
-    });
-  } else {
-    filteredPokemons.value = [];
-  }
+
+    // 2. LÓGICA DE FILTRADO
+    if (data.value && data.value.results) {
+        let pokemons = data.value.results;
+        
+        // Aplicar el filtro si hay término de búsqueda
+        if (searchTerm.value) {
+            pokemons = pokemons.filter(poke => 
+                poke.name.toLowerCase().includes(searchTerm.value.toLowerCase())
+            );
+        }
+        
+        // Mapear y obtener la información de la tarjeta (ID e Imagen)
+        filteredPokemons.value = pokemons.map(poke => {
+            const idMatch = poke.url.match(/\/(\d+)\/$/);
+            const id = idMatch ? parseInt(idMatch[1]) : null;
+            return {
+                ...poke,
+                id: id,
+                imageUrl: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
+            };
+        });
+        
+    } else {
+        filteredPokemons.value = [];
+    }
 }, { immediate: true });
 
 
-// Colores base para un fondo sutil de las tarjetas (NUEVOS COLORES MÁS SUAVES)
+// Colores base para un fondo sutil de las tarjetas 
 const listColors = [
     '#E6F4E6', // Light Green
     '#E0F2FF', // Light Blue
@@ -67,9 +100,8 @@ const getCardBackgroundColor = (id) => {
 // NUEVA FUNCIÓN: Alternar estado de favorito
 const toggleFavorite = (poke) => {
     if (findpoke(poke.name)) {
-        remove(poke.id); // Si ya es favorito, lo quitamos por ID
+        remove(poke.id); 
     } else {
-        // Si no es favorito, lo añadimos. 'poke' contiene name, url, id, imageUrl.
         add(poke); 
     }
 };
@@ -90,7 +122,13 @@ const toggleFavorite = (poke) => {
     </div>
 
     <div class="alert alert-danger" v-if="error">{{ error }}</div>
+    
+    <div v-else-if="loading && searchTerm" class="loading-state">
+        Buscando en toda la Pokédex...
+    </div>
+    
     <div v-else-if="loading" class="loading-state">Cargando Pokemons...</div>
+    
     <div v-else class="pokemon-grid">
       
       <div 
@@ -131,8 +169,23 @@ const toggleFavorite = (poke) => {
 
     </div>
 
-    <div class="pagination-controls">
-      </div>
+    <div 
+        class="pagination-controls"
+        v-if="!searchTerm && !fullListLoaded"
+    >
+        <button 
+            class="btn btn-secondary" 
+            :disabled="!previous" 
+            @click="fetchPokemons(previous)">
+            ← Anterior
+        </button>
+        <button 
+            class="btn btn-primary" 
+            :disabled="!next" 
+            @click="fetchPokemons(next)">
+            Siguiente →
+        </button>
+    </div>
   </div>
 </template>
 
@@ -292,6 +345,46 @@ const toggleFavorite = (poke) => {
     transform: scale(1.1);
 }
 
-/* ... (Controles de paginación se mantienen) ... */
-</style>
+/* Estilos para la paginación */
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 40px;
+}
 
+.pagination-controls button {
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-secondary {
+    background-color: var(--medium-gray);
+    color: var(--color-text);
+    border: 1px solid var(--medium-gray);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background-color: #5a6268;
+}
+
+.btn-primary {
+    /* Usando el color principal del tema Pokémon (rojo) */
+    background-color: var(--primary-red); 
+    color: var(--white);
+    border: 1px solid var(--primary-red);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: #c0392b; 
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+</style>
