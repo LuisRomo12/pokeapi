@@ -46,8 +46,10 @@ export const useAuthStore = defineStore('auth', () => {
         localStorage.removeItem('isAuthenticated');
         localStorage.removeItem('user');
         
-        // Redirigir a la página principal o de login
-        router.push('/'); 
+        // ********************************************
+        // CAMBIO CLAVE: Redirigir a la ruta /login
+        // ********************************************
+        router.push('/login'); 
     };
     
     // Intenta cargar el estado de autenticación al iniciar la app

@@ -4,7 +4,13 @@ import { createRouter, createWebHistory } from 'vue-router'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-
+    // ********************************************
+    // CAMBIO CLAVE: Redirección de la ruta raíz (/)
+    // ********************************************
+    {
+      path: '/',
+      redirect: '/login', // Redirige la raíz a la vista de Login
+    },
     {
       path: '/pokemons',
       name: 'pokemons',
